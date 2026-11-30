@@ -1,9 +1,6 @@
 package com.skinzoneadmin.skinzonenaturel.Sales;
 
-import com.skinzoneadmin.skinzonenaturel.Dtos.ClientFormDto;
-import com.skinzoneadmin.skinzonenaturel.Dtos.ProductListDto;
-import com.skinzoneadmin.skinzonenaturel.Dtos.SaleDto;
-import com.skinzoneadmin.skinzonenaturel.Dtos.TreatmentListDto;
+import com.skinzoneadmin.skinzonenaturel.Dtos.*;
 import com.skinzoneadmin.skinzonenaturel.Entities.*;
 import com.skinzoneadmin.skinzonenaturel.Repositories.TransactionRepository;
 import com.skinzoneadmin.skinzonenaturel.StockList.StockRepository;
@@ -35,6 +32,8 @@ public class SaleService {
     private UserRepository userRepository;
     @Autowired
     private SaleRepository saleRepository;
+    @Autowired
+    private  SaleLineRepository  saleLineRepository;
   public ClientFormDto saveClientForm(ClientFormDto clientFormDto) {
       ClientForm newClientForm = new ClientForm();
       //find client
@@ -59,7 +58,7 @@ public class SaleService {
           //mapping
           for(Treatment treatment:treatments){
               com.skinzoneadmin.skinzonenaturel.Entities.Service service=treatment.getService();
-              treatmentListDtos.add(new TreatmentListDto(treatment.getId(),service.getName()));
+              treatmentListDtos.add(new TreatmentListDto(treatment.getId(),service.getName(),service.getRetailPrice()));
           }
           return treatmentListDtos;
       }
@@ -72,7 +71,7 @@ public class SaleService {
           //mapping
           for(Product product:products){
               com.skinzoneadmin.skinzonenaturel.Entities.Service service=product.getService();
-              productListDto.add(new ProductListDto(product.getProductID(),service.getName()));
+              productListDto.add(new ProductListDto(product.getProductID(),service.getName(),service.getRetailPrice()));
           }
           return productListDto;
       }
@@ -91,7 +90,39 @@ public class SaleService {
           newSale.setVisitType(clientBookingOrConsultation(saleDto.client().email()));
           newSale.setSaleTotal(saleDto.saleTotal());
           newSale.setSaleTotal(saleDto.saleTotal());
+          Optional<Client> client=clientRepository.findByEmail(saleDto.client().email());
+          if(client.isPresent()){
+              newSale.setClient(client.get());
+          }else{
+              return ;
+          }
+          saleRepository.save(newSale);
+          //set the service from the id
+          if(!saleDto.products().isEmpty()){
+              for(Integer productId:saleDto.products()){
+                  Optional<Product> product=stockRepository.findById(productId);
+                  if(product.isPresent()){
+                      Sale_Line saleLine=new Sale_Line();
+                      saleLine.setSale(newSale);
+                      saleLine.setService(product.get().getService());
+                      saleLine.setAmount(product.get().getService().getRetailPrice()*saleDto.productQuantity());
+                      saleLineRepository.save(saleLine);
 
+                  }
+              }
+          }
+          if(!saleDto.treatments().isEmpty()){
+              for(Integer treatmentId:saleDto.treatments()){
+                  Optional<Treatment> treatment=treatmentRepository.findById(treatmentId);
+                  if(treatment.isPresent()){
+                      Sale_Line saleLine=new Sale_Line();
+                      saleLine.setSale(newSale);
+                      saleLine.setService(treatment.get().getService());
+                      saleLine.setAmount(treatment.get().getService().getRetailPrice());
+                      saleLineRepository.save(saleLine);
+                  }
+              }
+          }
       }catch (Exception e){
           e.printStackTrace();
 
@@ -99,12 +130,13 @@ public class SaleService {
   }
   private main.java.structures.VisitType clientBookingOrConsultation(String email){
       //check sale table if sale with client x exists
-
           if(saleRepository.findByClient_Email(email).isPresent()){
               return VisitType.BOOKING;
           }else{
               return VisitType.CONSULTATION;
           }
-
+  }
+  private SaleReportDto getReportData(){
+      return null;
   }
 }

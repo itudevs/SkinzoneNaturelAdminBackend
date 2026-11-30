@@ -27,7 +27,9 @@ public class ClientController {
     }
     @GetMapping("/transactions/{clientId}")
     public List<TransactionDto> getTransactions(@PathVariable Integer clientId){
-        return clientService.loadTransactions(clientId);
+        List<TransactionDto> transactionDtos=clientService.loadTransactions(clientId);
+        System.out.println(transactionDtos);
+        return transactionDtos;
     }
     @GetMapping("/forms/{clientId}")
     public List<ClientFormListDto> getClientForms(@PathVariable Integer clientId){
@@ -36,5 +38,9 @@ public class ClientController {
     @GetMapping("/form/{formId}")
     public ClientFormDto getClientForm(@PathVariable Integer formId){
         return clientService.getForm(formId);
+    }
+    @PostMapping("/update")
+    public void updateClient(@RequestBody UpdateClientDto clientDto){
+        clientService.updateClient(clientDto);
     }
 }

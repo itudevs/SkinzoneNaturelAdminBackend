@@ -10,8 +10,9 @@ import java.util.List;
 
 public record SaleDto(
         Float saleTotal,
-        List<Integer> services,
-
+        List<Integer> products,
+        List<Integer> treatments,
+        Integer productQuantity,
         ClientDto client
 ) {
 }

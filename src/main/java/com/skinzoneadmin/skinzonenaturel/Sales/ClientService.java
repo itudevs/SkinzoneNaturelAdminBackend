@@ -38,6 +38,24 @@ public class ClientService {
             e.printStackTrace();
         }
     }
+    public void updateClient(UpdateClientDto clientDto){
+        try{
+            //find
+            Optional<Client> optionalClient=clientRepository.findById(clientDto.id());
+            if(optionalClient.isPresent()){
+                Client client = optionalClient.get();
+                client.setEmail(clientDto.email());
+                client.setAddress(clientDto.address());
+                client.setName(clientDto.name());
+                client.setSurname(clientDto.surname());
+                client.setPhone(clientDto.phone());
+                clientRepository.save(client);
+            }
+
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+    }
     public ClientDto LoadClient(Integer id){
         Optional<Client> client = clientRepository.findById(id);
         if(client.isPresent()){
@@ -79,19 +97,23 @@ public class ClientService {
     }
     public List<TransactionDto> loadTransactions(Integer clientId){
          List<Sale> sales =saleRepository.findAllByClient_Id(clientId);
+         System.out.println("clients sales found "+sales);
          List<TransactionDto> transactionDtos = new ArrayList<>();
          if(!sales.isEmpty()){
              for(Sale sale : sales){
                  Transaction transaction =sale.getTransaction();
                  //find the sales in sale line
                  List<Sale_Line> saleLines=saleLineRepository.findAllBySale(sale);
+
                  for(Sale_Line sale_Line:saleLines){
+                     System.out.println("Transaction and sale line found");
                      List<ProductUndetailedDto> productUndetailedDtos=getTransactionProducts(sale_Line.getService().getServiceID());
                      List<TreatmentUndetailedDto> treatmentUndetailedDtos=getTransactionTreatments(sale_Line.getService().getServiceID());
                      transactionDtos.add(new TransactionDto(transaction.getTransactionDate(),transaction.getTransactionTime(),
                              treatmentUndetailedDtos,productUndetailedDtos));
                  }
              }
+             return transactionDtos;
          }{
              return null;
         }
