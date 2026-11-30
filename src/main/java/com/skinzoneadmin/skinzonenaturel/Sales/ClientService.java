@@ -102,7 +102,7 @@ public class ClientService {
             ClientForm foundClientForm = clientForm.get();
             Client client = foundClientForm.getClient();
             ClientDto clientDto=new ClientDto(client.getName(),client.getSurname(),client.getEmail(),client.getPhone(),client.getAddress());
-            return new ClientFormDto(foundClientForm.getDate(),foundClientForm.getTodayTreatmentGoal(),foundClientForm.getAnswers(),clientDto);
+            return new ClientFormDto(foundClientForm.getDate(),foundClientForm.getTodayTreatmentGoal(),foundClientForm.getAnswers(),foundClientForm.getTime(),clientDto);
         }
         return null;
     }

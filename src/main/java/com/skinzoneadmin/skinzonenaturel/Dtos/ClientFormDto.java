@@ -8,6 +8,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -17,6 +18,8 @@ public record ClientFormDto(
          String todayTreatmentGoal,
 
           Map<String,Object> answers,
+
+           LocalTime time,
 
            ClientDto client
 ) {
