@@ -7,6 +7,7 @@ import com.skinzoneadmin.skinzonenaturel.Entities.Transaction;
 import com.skinzoneadmin.skinzonenaturel.Entities.User;
 import com.skinzoneadmin.skinzonenaturel.Repositories.TransactionRepository;
 import com.skinzoneadmin.skinzonenaturel.UserManagement.UserRepository;
+import com.skinzoneadmin.skinzonenaturel.structures.UserRole;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -54,7 +55,8 @@ public class ExpenditureService {
         List<Expense> expenses=expenditureRepository.findAllByDeleted(false);
         if(!expenses.isEmpty()){
             List<ExpenditureDto> expenditures=new ArrayList<>();
-            for(Expense expense:expenses){
+            for(Expense expense:expenses) {
+                if(!expense.getDeleted())
                 expenditures.add((new ExpenditureDto(expense.getExpenseID(),expense.getName(),expense.getQuantity(),expense.getPricePerItem()
                         ,expense.getTransaction().getTransactionDate(), expense.getExpenseCategory()
                         )));
@@ -63,6 +65,53 @@ public class ExpenditureService {
         }
         return null;
     }
+
+    public List<ExpenditureDto> getDeactivatedExpenditures(String uiId){
+        Optional<User> userOptional=userRepository.findUserByFirebaseUid(uiId);
+        if(userOptional.isPresent()) {
+            User user=userOptional.get();
+            if(!user.getRole().equals(UserRole.ADMIN) ||!user.getRole().equals(UserRole.SUPER))
+                return null;
+            List<Expense> expenses = expenditureRepository.findAllByDeleted(false);
+            if (!expenses.isEmpty()) {
+                List<ExpenditureDto> expenditures = new ArrayList<>();
+                for (Expense expense : expenses) {
+                    expenditures.add((new ExpenditureDto(expense.getExpenseID(), expense.getName(), expense.getQuantity(), expense.getPricePerItem()
+                            , expense.getTransaction().getTransactionDate(), expense.getExpenseCategory()
+                    )));
+                }
+                return expenditures;
+            }
+        }
+        return null;
+    }
+
+    public boolean activateExpenditure(Integer id,String uiId){
+        Optional<Expense> expense=expenditureRepository.findById(id);
+            Optional<User> userOptional=userRepository.findUserByFirebaseUid(uiId);
+            if(userOptional.isPresent()){
+                if(userOptional.get().getRole().equals(UserRole.ADMIN)|| userOptional.get().getRole().equals(UserRole.SUPER)) {
+                    if(expense.isEmpty()) return false;
+                    Expense foundExpense=expense.get();
+                    User user = userOptional.get();
+                    //update transaction for audit trail
+                    Transaction transaction = foundExpense.getTransaction();
+                    transaction.setUser(user);
+                    transaction.setTransactionDate(LocalDate.now());
+                    transaction.setTransactionTime(LocalTime.now());
+                    transactionRepository.save(transaction);
+                    foundExpense.setTransaction(transaction);
+                    foundExpense.setDeleted(false);
+                    expenditureRepository.save(foundExpense);
+                    return true;
+                }
+            }
+        return false;
+
+    }
+
+
+
     public void deleteExpenditure(Integer id,String uiId){
         Optional<Expense> expense=expenditureRepository.findById(id);
         if(expense.isPresent()){

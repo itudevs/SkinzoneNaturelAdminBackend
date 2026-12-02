@@ -25,4 +25,12 @@ public class ExpenditureController {
     public void saveExpenditure(@RequestBody AddExpenditureDto expenditureDto, Authentication authentication){
         expenditureService.saveExpenditure(expenditureDto,authentication.getName());
     }
+    @PostMapping("/activate/{expenditureId}")
+    public  Boolean activateProduct(@PathVariable Integer expenditureId ,Authentication authentication){
+        return expenditureService.activateExpenditure(expenditureId,authentication.getName());
+    }
+    @GetMapping("/expenditures")
+    public List<ExpenditureDto> getDeactivatedExpenditures(Authentication authentication){
+        return expenditureService.getDeactivatedExpenditures(authentication.getName());
+    }
 }

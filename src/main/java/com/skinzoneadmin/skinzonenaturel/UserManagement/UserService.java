@@ -4,6 +4,7 @@ import com.skinzoneadmin.skinzonenaturel.Dtos.LoginUserDto;
 import com.skinzoneadmin.skinzonenaturel.Dtos.RegisterUserDto;
 import com.skinzoneadmin.skinzonenaturel.Entities.User;
 import com.skinzoneadmin.skinzonenaturel.Firebase.FirebaseAuthService;
+import com.skinzoneadmin.skinzonenaturel.structures.UserRole;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ public class UserService {
                 NewUser.setSurname(user.Surname());
                 NewUser.setContactNumber(String.valueOf(user.ContactNumber()));
                 NewUser.setFirebaseUid(user.Uid());
+                NewUser.setRole(UserRole.RECEPTIONIST);
                 NewUser.setActive(true); //TODO set false later so when newly registered user is not active when registered
                 userRepository.save(NewUser);
                 return true;
@@ -41,7 +43,7 @@ public class UserService {
         if(user.isPresent()){
             User foundUser=user.get();
             if(!foundUser.isActive()) return null;
-            return new LoginUserDto(foundUser.getEmail(), foundUser.getName(), foundUser.getSurname(), foundUser.getContactNumber());
+            return new LoginUserDto(foundUser.getEmail(), foundUser.getName(), foundUser.getSurname(), foundUser.getContactNumber(),foundUser.getRole());
         }
         return null;
     }
@@ -52,7 +54,7 @@ public class UserService {
         if(user.isPresent()){
             User foundUser=user.get();
             if(!foundUser.isActive()) return null;
-            return new LoginUserDto(foundUser.getEmail(), foundUser.getName(), foundUser.getSurname(), foundUser.getContactNumber());
+            return new LoginUserDto(foundUser.getEmail(), foundUser.getName(), foundUser.getSurname(), foundUser.getContactNumber(),foundUser.getRole());
         }
         return null;
     }

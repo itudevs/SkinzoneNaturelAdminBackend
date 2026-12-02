@@ -1,5 +1,6 @@
 package com.skinzoneadmin.skinzonenaturel.Entities;
 
+import com.skinzoneadmin.skinzonenaturel.structures.UserRole;
 import jakarta.persistence.*;
 
 @Entity
@@ -24,6 +25,16 @@ public class User {
     private String contactNumber;
     @Column(unique=false,nullable=false)
     private boolean active;
+    @Column (nullable = false)
+    private UserRole role;
+
+    public UserRole getRole() {
+        return role;
+    }
+
+    public void setRole(UserRole role) {
+        this.role = role;
+    }
 
     public boolean isActive() {
         return active;

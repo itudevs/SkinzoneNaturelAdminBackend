@@ -3,6 +3,8 @@ package com.skinzoneadmin.skinzonenaturel.Entities;
 import main.java.structures.ServiceType;
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name="Service")
 public class Service {
@@ -22,6 +24,50 @@ public class Service {
     private ServiceType type;
     @Column(unique=false, nullable=false)
     private boolean active=true;
+    //for audit trail purposes
+    @ManyToOne(cascade = CascadeType.ALL)
+    private User userCreated;
+
+    @ManyToOne(cascade = CascadeType.ALL)
+    private User userUpdated;
+
+    @Column(unique=false, nullable=false)
+    private LocalDateTime created;
+
+    @Column(unique=false, nullable=false)
+    private LocalDateTime updated;
+
+    public LocalDateTime getUpdated() {
+        return updated;
+    }
+
+    public void setUpdated(LocalDateTime updated) {
+        this.updated = updated;
+    }
+
+    public LocalDateTime getCreated() {
+        return created;
+    }
+
+    public void setCreated(LocalDateTime created) {
+        this.created = created;
+    }
+
+    public User getUserUpdated() {
+        return userUpdated;
+    }
+
+    public void setUserUpdated(User userUpdated) {
+        this.userUpdated = userUpdated;
+    }
+
+    public User getUserCreated() {
+        return userCreated;
+    }
+
+    public void setUserCreated(User userCreated) {
+        this.userCreated = userCreated;
+    }
 
     public int getServiceID() {
         return serviceID;

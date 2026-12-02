@@ -6,9 +6,13 @@ import com.skinzoneadmin.skinzonenaturel.Dtos.TreatmentUndetailedDto;
 import com.skinzoneadmin.skinzonenaturel.Entities.Product;
 import com.skinzoneadmin.skinzonenaturel.Entities.Treatment;
 import com.skinzoneadmin.skinzonenaturel.Entities.Treatment_Category;
+import com.skinzoneadmin.skinzonenaturel.Entities.User;
 import com.skinzoneadmin.skinzonenaturel.Repositories.ServiceRepository;
+import com.skinzoneadmin.skinzonenaturel.UserManagement.UserRepository;
+import com.skinzoneadmin.skinzonenaturel.structures.UserRole;
 import main.java.structures.ServiceType;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -23,6 +27,9 @@ public class TreatmentListService {
     private TreatmentRepository  treatmentRepository;
     @Autowired
     private ServiceRepository serviceRepository;
+    @Autowired
+    private UserRepository userRepository;
+
     public List<TreatmentCategoryDto> getCategories(){
         List<TreatmentCategoryDto> treatmentCategoryDtos = new ArrayList<>();
         List<Treatment_Category> optionalTreatmentCategory=treatmentCategoryRepository.findAll();
@@ -97,8 +104,9 @@ public class TreatmentListService {
             return null;
         }
     }
-    public Boolean deleteTreatmentById(Integer productId){
-        Optional<Treatment> treatment=treatmentRepository.findById(productId);
+    public Boolean deleteTreatmentById(Integer treatmentId){
+        Optional<Treatment> treatment=treatmentRepository.findById(treatmentId);
+
         if(treatment.isPresent()){
             com.skinzoneadmin.skinzonenaturel.Entities.Service service=treatment.get().getService();
             service.setActive(false);
@@ -107,5 +115,47 @@ public class TreatmentListService {
         }else{
             return false;
         }
+    }
+    public Boolean activateTreatment(Integer treatmentId, String uiId){
+        Optional<User> userOptional=userRepository.findUserByFirebaseUid(uiId);
+
+        if(userOptional.isPresent()){
+            User user=userOptional.get();
+            if(user.getRole().equals(UserRole.ADMIN)){
+                Optional<Treatment> treatment=treatmentRepository.findById(treatmentId);
+                if(treatment.isPresent()){
+                    com.skinzoneadmin.skinzonenaturel.Entities.Service service=treatment.get().getService();
+                    service.setActive(true);
+                    serviceRepository.save(service);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    public List<TreatmentUndetailedDto> getDeactivatedTreatmentList(String uiId){
+        Optional<User> userOptional=userRepository.findUserByFirebaseUid(uiId);
+        List<TreatmentUndetailedDto> treatmentDtos = new ArrayList<>();
+        List<Treatment> optionalTreatment=treatmentRepository.findAll();
+        if(userOptional.isEmpty()){
+
+            return null;
+        } else if(userOptional.get().getRole().equals(UserRole.ADMIN)){
+            if (optionalTreatment.isEmpty()) {
+                return treatmentDtos;
+            } else {
+
+                for (Treatment treatment : optionalTreatment) {
+                    com.skinzoneadmin.skinzonenaturel.Entities.Service service = treatment.getService();
+                    if (!service.isActive()) {
+                        treatmentDtos.add(new TreatmentUndetailedDto(treatment.getId(), service.getName(), service.getRetailPrice()));
+                    }
+
+                }
+                return treatmentDtos;
+            }
+
+    }
+        return treatmentDtos;
     }
 }

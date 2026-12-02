@@ -1,9 +1,6 @@
 package com.skinzoneadmin.skinzonenaturel.Sales;
 
-import com.skinzoneadmin.skinzonenaturel.Dtos.ClientFormDto;
-import com.skinzoneadmin.skinzonenaturel.Dtos.ProductListDto;
-import com.skinzoneadmin.skinzonenaturel.Dtos.SaleDto;
-import com.skinzoneadmin.skinzonenaturel.Dtos.TreatmentListDto;
+import com.skinzoneadmin.skinzonenaturel.Dtos.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -34,5 +31,9 @@ public class SaleController {
     @PostMapping("/save/sale")
     public void saveSale(@RequestBody SaleDto  saleDto, Authentication authentication){
          saleService.saveSale(saleDto,authentication.getName());
+    }
+    @GetMapping("/sales")
+    public List<SaleListDto> getSales(){
+        return saleService.getSaleList();
     }
 }

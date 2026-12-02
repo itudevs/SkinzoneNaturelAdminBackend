@@ -77,6 +77,19 @@ public class SaleService {
       }
       return null;
   }
+  public List<SaleListDto> getSaleList(){
+      List<Sale> sales=saleRepository.findAll();
+      List<SaleListDto>  saleDtos=new ArrayList<>();
+      if(!sales.isEmpty()){
+          for(Sale sale:sales){
+              saleDtos.add(new SaleListDto(sale.getClient().getName()+" "+sale.getClient().getSurname(),
+                      sale.getClient().getEmail(),sale.getSaleTotal(),sale.getTransaction().getTransactionDate(),sale.getTransaction().getTransactionTime()));
+
+          }
+
+      }
+      return saleDtos;
+  }
   public void saveSale(SaleDto saleDto,String uiId){
       Sale newSale=new Sale();
       Transaction transaction=new Transaction();
