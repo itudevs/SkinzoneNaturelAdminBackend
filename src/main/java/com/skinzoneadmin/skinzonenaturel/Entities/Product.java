@@ -26,7 +26,6 @@ public class Product {
     @Column(unique = false,nullable = false)
     private Float clinicalPrice;
 
-
     public int getProductID() {
         return productID;
     }

@@ -1,0 +1,12 @@
+package com.skinzoneadmin.skinzonenaturel.structures;
+
+public enum ExpenseCategory {
+    SALARIESANDWAGES,
+    RENTANDUTILITIES,
+    TRANSPORTATION,
+    MARKETINGANDADVERTISING,
+    EQUIPMENTANDMAINTENANCE,
+    SOFTWAREANDSUBSCRIPTIONS,
+    OPERATIONALEXPENSES,
+    OTHEREXPENSES,
+}

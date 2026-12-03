@@ -57,8 +57,10 @@ public class SaleService {
       if(!treatments.isEmpty()){
           //mapping
           for(Treatment treatment:treatments){
+
               com.skinzoneadmin.skinzonenaturel.Entities.Service service=treatment.getService();
-              treatmentListDtos.add(new TreatmentListDto(treatment.getId(),service.getName(),service.getRetailPrice()));
+              if(service.isActive())
+                  treatmentListDtos.add(new TreatmentListDto(treatment.getId(),service.getName(),service.getRetailPrice()));
           }
           return treatmentListDtos;
       }
@@ -70,12 +72,27 @@ public class SaleService {
       if(!products.isEmpty()){
           //mapping
           for(Product product:products){
+
               com.skinzoneadmin.skinzonenaturel.Entities.Service service=product.getService();
-              productListDto.add(new ProductListDto(product.getProductID(),service.getName(),service.getRetailPrice()));
+              if(service.isActive())
+                  productListDto.add(new ProductListDto(product.getProductID(),service.getName(),service.getRetailPrice()));
           }
           return productListDto;
       }
       return null;
+  }
+  public List<SaleListDto> getSaleList(){
+      List<Sale> sales=saleRepository.findAll();
+      List<SaleListDto>  saleDtos=new ArrayList<>();
+      if(!sales.isEmpty()){
+          for(Sale sale:sales){
+              saleDtos.add(new SaleListDto(sale.getClient().getName()+" "+sale.getClient().getSurname(),
+                      sale.getClient().getEmail(),sale.getSaleTotal(),sale.getTransaction().getTransactionDate(),sale.getTransaction().getTransactionTime()));
+
+          }
+
+      }
+      return saleDtos;
   }
   public void saveSale(SaleDto saleDto,String uiId){
       Sale newSale=new Sale();
@@ -115,6 +132,7 @@ public class SaleService {
               for(Integer treatmentId:saleDto.treatments()){
                   Optional<Treatment> treatment=treatmentRepository.findById(treatmentId);
                   if(treatment.isPresent()){
+                      treatment.get().setNumberOfPeopleTreated(treatment.get().getNumberOfPeopleTreated()+1);
                       Sale_Line saleLine=new Sale_Line();
                       saleLine.setSale(newSale);
                       saleLine.setService(treatment.get().getService());
