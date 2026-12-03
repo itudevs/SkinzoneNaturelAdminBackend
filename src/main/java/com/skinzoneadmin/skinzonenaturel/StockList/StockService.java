@@ -31,6 +31,7 @@ public class StockService {
     private ServiceRepository serviceRepository;
     @Autowired
     private UserRepository userRepository;
+    private static final Logger logger=LoggerFactory.getLogger(StockService.class);
     public List<ProductDto> getProducts(){
       List<ProductDto> productDtoList=new ArrayList<>();
       List< Product> productList=stockRepository.findAll();
@@ -110,7 +111,7 @@ public class StockService {
                         foundProduct.setQuantity(productDto.amountAvailable());
                         foundProduct.setDateReceived(productDto.dateReceived());
                     } else {
-                        System.err.println("Could not find product category");
+                        logger.error("Could not find product category");
                         return null;
                     }
                     stockRepository.save(foundProduct);
@@ -142,7 +143,7 @@ public class StockService {
                     return true;
                 } catch (Exception e) {
                     //Development
-                    e.printStackTrace();
+                   logger.error("Product Quantity Error"+e.getMessage());
                     return false;
                 }
 

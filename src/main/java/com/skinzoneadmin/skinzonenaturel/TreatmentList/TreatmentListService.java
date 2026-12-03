@@ -32,6 +32,7 @@ public class TreatmentListService {
     private ServiceRepository serviceRepository;
     @Autowired
     private UserRepository userRepository;
+
    private static  final Logger logger= LoggerFactory.getLogger(TreatmentListService.class);
     public List<TreatmentCategoryDto> getCategories(){
         List<TreatmentCategoryDto> treatmentCategoryDtos = new ArrayList<>();
@@ -64,15 +65,13 @@ public class TreatmentListService {
     }
     public Boolean addTreatmentCategory(String categoryName){
         try{
-            System.err.println("received name:"+categoryName);
             String newCategory=categoryName.toUpperCase();
             Treatment_Category treatmentCategory=new Treatment_Category();
             treatmentCategory.setCategoryName(newCategory);
-            System.err.println("stored name:"+treatmentCategory.getCategoryName());
             treatmentCategoryRepository.save(treatmentCategory);
             return true;
         }catch(Exception ex){
-            ex.printStackTrace();
+           logger.error("Category error"+ex.getMessage());
             return false;
         }
     }

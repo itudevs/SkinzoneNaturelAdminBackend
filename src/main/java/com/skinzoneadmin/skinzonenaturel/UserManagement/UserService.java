@@ -13,12 +13,13 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.logging.Logger;
 
 @Service
 public class UserService {
     @Autowired
     private UserRepository userRepository;
-    private FirebaseAuthService firebaseAuthService;
+    private Logger logger = Logger.getLogger(UserService.class.getName());
     public boolean RegisterUser(RegisterUserDto user, Authentication authentication){
         //find user linked to firebase id to avoid any injection of details from another user
         if(userRepository.findUserByFirebaseUid(authentication.getName()).isEmpty()){
@@ -34,7 +35,7 @@ public class UserService {
                 userRepository.save(NewUser);
                 return true;
             }catch (Exception e){
-                System.out.println("Error in RegisterUser");
+                logger.info("Error in RegisterUser");
                 return false;
             }
         }
@@ -69,11 +70,11 @@ public class UserService {
 
                 return null;
             }
-            System.out.println("User is Super or admin");
+
             List<User> users = userRepository.findUserByRoleIsOrRoleIs(UserRole.RECEPTIONIST, UserRole.ADMIN);
 
             if (users.isEmpty()) return null;
-            System.out.println("User is found");
+
             List<UserDto> userDtos = new ArrayList<>();
             for (User user : users) {
                 userDtos.add(new UserDto(user.getUserId(), user.getEmail(), user.getName(), user.getSurname(), user.getContactNumber(), user.getRole(),user.isActive()));
@@ -108,7 +109,7 @@ public class UserService {
                     !userAdmin.get().getRole().equals(UserRole.SUPER)) {
                 return ;
             }
-            System.out.println("User is Super or Admin to change role ");
+
             Optional<User> userToChange = userRepository.findById(userId);
             if(userToChange.isPresent()) {
                 User foundUserToChange=userToChange.get();
