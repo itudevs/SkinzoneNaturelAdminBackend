@@ -45,4 +45,8 @@ public class StockListController {
     public  Boolean activateProduct(@PathVariable Integer productId ,Authentication authentication){
         return  stockService.activateProduct(productId,authentication.getName());
     }
+    @PostMapping("/quantity/{productId}")
+    public Boolean increaseQuantity(@RequestBody Integer quantity,Authentication authentication,@PathVariable Integer productId){
+        return stockService.increaseQuantity(quantity,productId,authentication.getName());
+    }
 }

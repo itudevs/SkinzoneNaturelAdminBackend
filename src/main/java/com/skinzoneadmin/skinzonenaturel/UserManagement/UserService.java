@@ -64,9 +64,16 @@ public class UserService {
     public List<UserDto> getUsers(String uiId){
         Optional<User> userAdmin = userRepository.findUserByFirebaseUid(uiId);
         if(userAdmin.isPresent()) {
-            if(!userAdmin.get().getRole().equals(UserRole.ADMIN) ||!userAdmin.get().getRole().equals(UserRole.SUPER)) {return null;}
+            if (!userAdmin.get().getRole().equals(UserRole.ADMIN) &&
+                    !userAdmin.get().getRole().equals(UserRole.SUPER)) {
+
+                return null;
+            }
+            System.out.println("User is Super or admin");
             List<User> users = userRepository.findUserByRoleIsOrRoleIs(UserRole.RECEPTIONIST, UserRole.ADMIN);
+
             if (users.isEmpty()) return null;
+            System.out.println("User is found");
             List<UserDto> userDtos = new ArrayList<>();
             for (User user : users) {
                 userDtos.add(new UserDto(user.getUserId(), user.getEmail(), user.getName(), user.getSurname(), user.getContactNumber(), user.getRole(),user.isActive()));
@@ -78,7 +85,11 @@ public class UserService {
     public Boolean activateDeactivateUserAccount(String uiId,Integer userId,Boolean activateDeactivate){
         Optional<User> userAdmin = userRepository.findUserByFirebaseUid(uiId);
         if(userAdmin.isPresent()) {
-            if(!userAdmin.get().getRole().equals(UserRole.ADMIN) ||!userAdmin.get().getRole().equals(UserRole.SUPER)) {return null;}
+            if (!userAdmin.get().getRole().equals(UserRole.ADMIN) &&
+                    !userAdmin.get().getRole().equals(UserRole.SUPER)) {
+
+                return null;
+            }
             Optional<User> toActivate = userRepository.findById(userId);
             if(toActivate.isPresent()) {
                 toActivate.get().setActive(activateDeactivate);
@@ -93,12 +104,17 @@ public class UserService {
     public void changeUserRole(UserRole role, String uiId,Integer userId){
         Optional<User> userAdmin = userRepository.findUserByFirebaseUid(uiId);
         if(userAdmin.isPresent()) {
-            if(!userAdmin.get().getRole().equals(UserRole.ADMIN) ||!userAdmin.get().getRole().equals(UserRole.SUPER)) {return;}
+            if (!userAdmin.get().getRole().equals(UserRole.ADMIN) &&
+                    !userAdmin.get().getRole().equals(UserRole.SUPER)) {
+                return ;
+            }
+            System.out.println("User is Super or Admin to change role ");
             Optional<User> userToChange = userRepository.findById(userId);
             if(userToChange.isPresent()) {
                 User foundUserToChange=userToChange.get();
                 if(foundUserToChange.isActive()){
                     foundUserToChange.setRole(role);
+                    userRepository.save(foundUserToChange);
 
                 }
             }

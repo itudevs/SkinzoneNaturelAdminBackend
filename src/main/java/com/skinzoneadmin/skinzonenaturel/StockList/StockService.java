@@ -64,7 +64,11 @@ public class StockService {
         Optional<User> userOptional=userRepository.findUserByFirebaseUid(uiId);
         if(userOptional.isPresent()) {
             User user=userOptional.get();
-            if(user.getRole().equals(UserRole.ADMIN) || user.getRole().equals(UserRole.SUPER)) {return null;}
+            if (!user.getRole().equals(UserRole.ADMIN) &&
+                    !user.getRole().equals(UserRole.SUPER)) {
+
+                return null;
+            }
             List<ProductDto> productDtoList = new ArrayList<>();
             List<Product> productList = stockRepository.findAll();
             for (Product product : productList) {
@@ -84,8 +88,9 @@ public class StockService {
         Optional<Product> product=stockRepository.findById(productDto.id());
         Optional<User> user=userRepository.findUserByFirebaseUid(uiId);
         if(user.isPresent()) {
-            if(!user.get().getRole().equals(UserRole.ADMIN) || ! user.get().getRole().equals(UserRole.SUPER)) {
-                System.out.println("User Not Authorized to Update");
+            if (!user.get().getRole().equals(UserRole.ADMIN) &&
+                    !user.get().getRole().equals(UserRole.SUPER)) {
+
                 return null;
             }
             if (product.isPresent()) {
@@ -119,6 +124,31 @@ public class StockService {
 
         }
         return null;
+    }
+    public Boolean increaseQuantity(Integer quantityAddition,Integer productId,String uiId){
+        Optional<Product> product=stockRepository.findById(productId);
+        Optional<User> userOptional=userRepository.findUserByFirebaseUid(uiId);
+
+            if (product.isPresent()) {
+                try {
+                    Product foundProduct = product.get();
+                    com.skinzoneadmin.skinzonenaturel.Entities.Service service = foundProduct.getService();
+                    userOptional.ifPresent(service::setUserUpdated);
+                    service.setUpdated(LocalDateTime.now());
+                    serviceRepository.save(service);
+                    foundProduct.setService(service);
+                    foundProduct.setQuantity(foundProduct.getQuantity()+quantityAddition);
+                    stockRepository.save(foundProduct);
+                    return true;
+                } catch (Exception e) {
+                    //Development
+                    e.printStackTrace();
+                    return false;
+                }
+
+
+        }
+        return false;
     }
     public Boolean deleteProductById(Integer productId,String uiId){
       Optional<Product> product=stockRepository.findById(productId);
