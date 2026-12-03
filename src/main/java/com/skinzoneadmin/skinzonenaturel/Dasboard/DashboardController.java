@@ -1,5 +1,6 @@
 package com.skinzoneadmin.skinzonenaturel.Dasboard;
 
+import com.skinzoneadmin.skinzonenaturel.Dtos.DashBoardDto;
 import com.skinzoneadmin.skinzonenaturel.Dtos.ExpenditureDto;
 import com.skinzoneadmin.skinzonenaturel.Sales.SaleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,5 +35,9 @@ public class DashboardController {
     @GetMapping("/product/sales/number/per/category")
     public Map<String,Integer> getProductSalesNumberPerCategory(@RequestParam LocalDate startDate, @RequestParam LocalDate endDate){
         return dashboardService.getNumberOfProductSalesPerCategory(startDate,endDate);
+    }
+    @GetMapping("/cards")
+    public DashBoardDto getDashBoardCard(@RequestParam LocalDate startDate, @RequestParam LocalDate endDate){
+        return dashboardService.getDashBoardCard(startDate,endDate);
     }
 }
