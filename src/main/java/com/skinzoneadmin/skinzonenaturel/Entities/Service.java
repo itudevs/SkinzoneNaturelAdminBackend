@@ -28,13 +28,13 @@ public class Service {
     @ManyToOne(cascade = CascadeType.ALL)
     private User userCreated;
 
-    @ManyToOne(cascade = CascadeType.ALL)
+    @ManyToOne(cascade = CascadeType.DETACH)
     private User userUpdated;
 
-    @Column(unique=false, nullable=false)
+    @Column(unique=false, nullable=true)
     private LocalDateTime created;
 
-    @Column(unique=false, nullable=false)
+    @Column(unique=false, nullable=true)
     private LocalDateTime updated;
 
     public LocalDateTime getUpdated() {

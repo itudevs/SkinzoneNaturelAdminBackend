@@ -11,10 +11,13 @@ import com.skinzoneadmin.skinzonenaturel.Repositories.ServiceRepository;
 import com.skinzoneadmin.skinzonenaturel.UserManagement.UserRepository;
 import com.skinzoneadmin.skinzonenaturel.structures.UserRole;
 import main.java.structures.ServiceType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -29,7 +32,7 @@ public class TreatmentListService {
     private ServiceRepository serviceRepository;
     @Autowired
     private UserRepository userRepository;
-
+   private static  final Logger logger= LoggerFactory.getLogger(TreatmentListService.class);
     public List<TreatmentCategoryDto> getCategories(){
         List<TreatmentCategoryDto> treatmentCategoryDtos = new ArrayList<>();
         List<Treatment_Category> optionalTreatmentCategory=treatmentCategoryRepository.findAll();
@@ -84,7 +87,7 @@ public class TreatmentListService {
             return null;
         }
     }
-    public TreatmentDto addTreatment(TreatmentDto treatmentDto){
+    public TreatmentDto addTreatment(TreatmentDto treatmentDto,String uiId){
         Treatment treatment=new Treatment();
         com.skinzoneadmin.skinzonenaturel.Entities.Service service=new com.skinzoneadmin.skinzonenaturel.Entities.Service();
         service.setName(treatmentDto.name());
@@ -92,6 +95,15 @@ public class TreatmentListService {
         service.setRetailPrice(treatmentDto.retailPrice());
         service.setDiscount(treatmentDto.discount());
         service.setType(ServiceType.TREATMENT);
+        Optional<User> userOptional=userRepository.findUserByFirebaseUid(uiId);
+        if(userOptional.isEmpty()){
+            logger.info("User not authenticated ");
+            return null;
+        }
+        service.setUserCreated(userOptional.get());
+        service.setUpdated(null);
+        service.setCreated(LocalDateTime.now());
+        service.setUserUpdated(null);
         serviceRepository.save(service);
         treatment.setService(service);
         treatment.setNumberOfPeopleTreated(0);
@@ -101,6 +113,7 @@ public class TreatmentListService {
             treatmentRepository.save(treatment);
             return treatmentDto;
         }else{
+            logger.debug("No category");
             return null;
         }
     }

@@ -2,6 +2,7 @@ package com.skinzoneadmin.skinzonenaturel.UserManagement;
 
 import com.skinzoneadmin.skinzonenaturel.Dtos.LoginUserDto;
 import com.skinzoneadmin.skinzonenaturel.Dtos.RegisterUserDto;
+import com.skinzoneadmin.skinzonenaturel.Dtos.UserDto;
 import com.skinzoneadmin.skinzonenaturel.Entities.User;
 import com.skinzoneadmin.skinzonenaturel.Firebase.FirebaseAuthService;
 import com.skinzoneadmin.skinzonenaturel.structures.UserRole;
@@ -9,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -27,7 +30,7 @@ public class UserService {
                 NewUser.setContactNumber(String.valueOf(user.ContactNumber()));
                 NewUser.setFirebaseUid(user.Uid());
                 NewUser.setRole(UserRole.RECEPTIONIST);
-                NewUser.setActive(true); //TODO set false later so when newly registered user is not active when registered
+                NewUser.setActive(false);
                 userRepository.save(NewUser);
                 return true;
             }catch (Exception e){
@@ -58,4 +61,50 @@ public class UserService {
         }
         return null;
     }
+    public List<UserDto> getUsers(String uiId){
+        Optional<User> userAdmin = userRepository.findUserByFirebaseUid(uiId);
+        if(userAdmin.isPresent()) {
+            if(!userAdmin.get().getRole().equals(UserRole.ADMIN) ||!userAdmin.get().getRole().equals(UserRole.SUPER)) {return null;}
+            List<User> users = userRepository.findUserByRoleIsOrRoleIs(UserRole.RECEPTIONIST, UserRole.ADMIN);
+            if (users.isEmpty()) return null;
+            List<UserDto> userDtos = new ArrayList<>();
+            for (User user : users) {
+                userDtos.add(new UserDto(user.getUserId(), user.getEmail(), user.getName(), user.getSurname(), user.getContactNumber(), user.getRole(),user.isActive()));
+            }
+            return userDtos;
+        }
+        return null;
+    }
+    public Boolean activateDeactivateUserAccount(String uiId,Integer userId,Boolean activateDeactivate){
+        Optional<User> userAdmin = userRepository.findUserByFirebaseUid(uiId);
+        if(userAdmin.isPresent()) {
+            if(!userAdmin.get().getRole().equals(UserRole.ADMIN) ||!userAdmin.get().getRole().equals(UserRole.SUPER)) {return null;}
+            Optional<User> toActivate = userRepository.findById(userId);
+            if(toActivate.isPresent()) {
+                toActivate.get().setActive(activateDeactivate);
+                userRepository.save(toActivate.get());
+                return true;
+            }
+
+        }
+        return false;
+    }
+
+    public void changeUserRole(UserRole role, String uiId,Integer userId){
+        Optional<User> userAdmin = userRepository.findUserByFirebaseUid(uiId);
+        if(userAdmin.isPresent()) {
+            if(!userAdmin.get().getRole().equals(UserRole.ADMIN) ||!userAdmin.get().getRole().equals(UserRole.SUPER)) {return;}
+            Optional<User> userToChange = userRepository.findById(userId);
+            if(userToChange.isPresent()) {
+                User foundUserToChange=userToChange.get();
+                if(foundUserToChange.isActive()){
+                    foundUserToChange.setRole(role);
+
+                }
+            }
+
+        }
+    }
+
 }
+

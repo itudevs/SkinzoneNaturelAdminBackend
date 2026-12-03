@@ -31,8 +31,8 @@ public class TreatmentListController {
         return treatmentListService.addTreatmentCategory(treatmentCategoryName);
     }
     @PostMapping("/add/treatment")
-    public TreatmentDto addTreatment(@RequestBody TreatmentDto treatmentDto){
-        return treatmentListService.addTreatment(treatmentDto);
+    public TreatmentDto addTreatment(@RequestBody TreatmentDto treatmentDto,Authentication authentication){
+        return treatmentListService.addTreatment(treatmentDto,authentication.getName());
     }
 
     @PostMapping("/treatment/delete/{id}")

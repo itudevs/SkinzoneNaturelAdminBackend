@@ -148,6 +148,8 @@ public class StockService {
             newService.setCreated(LocalDateTime.now());
             Optional<User> userOptional=userRepository.findUserByFirebaseUid(uiid);
             userOptional.ifPresent(newService::setUserCreated);
+            newService.setUserUpdated(null);
+            newService.setUpdated(null);
             serviceRepository.save(newService);
             Product newProduct=new Product();
             newProduct.setService(newService);
