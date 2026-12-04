@@ -135,7 +135,7 @@ public class DashboardService {
         return  getProductProfit(startDate,endDate)+getTreatmentProfit(startDate,endDate)-getTotalExpenditure(startDate,endDate);
     }
     private Float getTotalExpenditure(LocalDate startDate, LocalDate endDate){
-        List<Expense> expenses=expenditureRepository.findAll();
+        List<Expense> expenses=expenditureRepository.findAllByTransaction_TransactionDateBetween(startDate,endDate);
         Float totalExpenditure=0f;
         if(!expenses.isEmpty()){
             for(Expense expense:expenses){
