@@ -6,7 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/stock")
@@ -48,5 +51,9 @@ public class StockListController {
     @PostMapping("/quantity/{productId}")
     public Boolean increaseQuantity(@RequestBody Integer quantity,Authentication authentication,@PathVariable Integer productId){
         return stockService.increaseQuantity(quantity,productId,authentication.getName());
+    }
+    @GetMapping("/sales/category")
+    public Map<String,Float> getTotalSalesPerCategory(LocalDate startDate,LocalDate endDate){
+        return stockService.getProductSalesPerCategory(startDate,endDate);
     }
 }

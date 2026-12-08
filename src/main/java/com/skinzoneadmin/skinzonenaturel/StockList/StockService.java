@@ -1,11 +1,10 @@
 package com.skinzoneadmin.skinzonenaturel.StockList;
 
 import com.skinzoneadmin.skinzonenaturel.Dtos.ProductDto;
-import com.skinzoneadmin.skinzonenaturel.Entities.Product;
-import com.skinzoneadmin.skinzonenaturel.Entities.Product_Category;
-import com.skinzoneadmin.skinzonenaturel.Entities.Treatment;
-import com.skinzoneadmin.skinzonenaturel.Entities.User;
+import com.skinzoneadmin.skinzonenaturel.Entities.*;
 import com.skinzoneadmin.skinzonenaturel.Repositories.ServiceRepository;
+import com.skinzoneadmin.skinzonenaturel.Sales.SaleLineRepository;
+import com.skinzoneadmin.skinzonenaturel.Sales.SaleRepository;
 import com.skinzoneadmin.skinzonenaturel.UserManagement.UserRepository;
 import com.skinzoneadmin.skinzonenaturel.structures.UserRole;
 import main.java.structures.ServiceType;
@@ -15,10 +14,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class StockService {
@@ -31,6 +29,8 @@ public class StockService {
     private ServiceRepository serviceRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private SaleLineRepository saleLineRepository;
     private static final Logger logger=LoggerFactory.getLogger(StockService.class);
     public List<ProductDto> getProducts(){
       List<ProductDto> productDtoList=new ArrayList<>();
@@ -84,7 +84,36 @@ public class StockService {
         return null;
     }
 
+    private Float getTotalForService(com.skinzoneadmin.skinzonenaturel.Entities.Service service, LocalDate startDate, LocalDate endDate){
+        List<Sale_Line> saleLines=saleLineRepository.findByServiceAndSale_Transaction_TransactionDateBetween(service,
+                startDate,endDate);
+        Float total=0f;
+        if(!saleLines.isEmpty()){
+            for(Sale_Line saleLine:saleLines){
+                total+=saleLine.getAmount();
+            }
+            return total;
+        }
+        return total;
+    }
 
+    public Map<String,Float> getProductSalesPerCategory(LocalDate startDate, LocalDate endDate){
+        Map<String,Float> productSalesPerCategory = new HashMap<>();
+        List<Product_Category> productCategories=productCategoryRepository.findAll();
+        for(Product_Category productCategory:productCategories){
+            //find all treatments per category
+            List<Product> products=stockRepository.findAllProductByProductCategory(productCategory);
+            Float productSales=0f;
+            for(Product product:products){
+                //get service
+                com.skinzoneadmin.skinzonenaturel.Entities.Service service=product.getService();
+                //get total of service in service line
+                productSales+=getTotalForService(service,startDate,endDate);
+            }
+            productSalesPerCategory.put(productCategory.getProductCategoryName(),productSales);
+        }
+        return  productSalesPerCategory;
+    }
     public ProductDto updateProductById(ProductDto productDto,String uiId){
         Optional<Product> product=stockRepository.findById(productDto.id());
         Optional<User> user=userRepository.findUserByFirebaseUid(uiId);

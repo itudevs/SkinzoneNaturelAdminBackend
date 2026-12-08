@@ -3,11 +3,9 @@ package com.skinzoneadmin.skinzonenaturel.TreatmentList;
 import com.skinzoneadmin.skinzonenaturel.Dtos.TreatmentCategoryDto;
 import com.skinzoneadmin.skinzonenaturel.Dtos.TreatmentDto;
 import com.skinzoneadmin.skinzonenaturel.Dtos.TreatmentUndetailedDto;
-import com.skinzoneadmin.skinzonenaturel.Entities.Product;
-import com.skinzoneadmin.skinzonenaturel.Entities.Treatment;
-import com.skinzoneadmin.skinzonenaturel.Entities.Treatment_Category;
-import com.skinzoneadmin.skinzonenaturel.Entities.User;
+import com.skinzoneadmin.skinzonenaturel.Entities.*;
 import com.skinzoneadmin.skinzonenaturel.Repositories.ServiceRepository;
+import com.skinzoneadmin.skinzonenaturel.Sales.SaleLineRepository;
 import com.skinzoneadmin.skinzonenaturel.UserManagement.UserRepository;
 import com.skinzoneadmin.skinzonenaturel.structures.UserRole;
 import main.java.structures.ServiceType;
@@ -17,10 +15,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class TreatmentListService {
@@ -34,6 +31,8 @@ public class TreatmentListService {
     private UserRepository userRepository;
 
    private static  final Logger logger= LoggerFactory.getLogger(TreatmentListService.class);
+    private SaleLineRepository saleLineRepository;
+
     public List<TreatmentCategoryDto> getCategories(){
         List<TreatmentCategoryDto> treatmentCategoryDtos = new ArrayList<>();
         List<Treatment_Category> optionalTreatmentCategory=treatmentCategoryRepository.findAll();
@@ -86,6 +85,8 @@ public class TreatmentListService {
             return null;
         }
     }
+
+
     public TreatmentDto addTreatment(TreatmentDto treatmentDto,String uiId){
         Treatment treatment=new Treatment();
         com.skinzoneadmin.skinzonenaturel.Entities.Service service=new com.skinzoneadmin.skinzonenaturel.Entities.Service();
