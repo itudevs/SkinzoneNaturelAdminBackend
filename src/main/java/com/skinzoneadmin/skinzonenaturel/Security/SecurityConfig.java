@@ -27,7 +27,8 @@ public class SecurityConfig {
                .csrf(csrf -> csrf.disable()).sessionManagement(session->session.sessionCreationPolicy(
                SessionCreationPolicy.STATELESS
        )).authorizeHttpRequests(
-               auth->auth.requestMatchers("/skinzone/admin/**").permitAll().anyRequest().authenticated()
+               auth->auth.requestMatchers("/user/register","/user/register","/user/forgot/password")
+                       .permitAll().anyRequest().authenticated()
 
        ).addFilterBefore(firebaseAuthenticationFilter,
                UsernamePasswordAuthenticationFilter.class);
