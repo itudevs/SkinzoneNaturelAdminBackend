@@ -8,31 +8,60 @@ import jakarta.persistence.*;
 public class Expense {
     @Id
     @GeneratedValue(strategy= GenerationType.IDENTITY)
-    private int ExpenseID;
+    private int expenseID;
 
     @Column(unique = false,nullable = false)
-    private String Name;
+    private String name;
 
     @Column(unique = false,nullable = false)
-    private int Quantity;
+    private int quantity;
     @Column(unique = false,nullable = false)
-    private Float PricePerItem;
+    private Float pricePerItem;
 
     //category as per requirement is not needed
     //total price can be calculated on need
     @ManyToOne(cascade = CascadeType.ALL)
-    private Transaction Transaction;
+    private Transaction transaction;
     @Column(nullable = false,unique = false)
     private ExpenseCategory expenseCategory;
     @Column(nullable = false,unique = false)
     private Boolean deleted;
 
-    public Boolean getDeleted() {
-        return deleted;
+    public String getName() {
+        return name;
     }
 
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getExpenseID() {
+        return expenseID;
+    }
+
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
+
+    public Float getPricePerItem() {
+        return pricePerItem;
+    }
+
+    public void setPricePerItem(Float pricePerItem) {
+        this.pricePerItem = pricePerItem;
+    }
+
+    public Transaction getTransaction() {
+        return transaction;
+    }
+
+    public void setTransaction(Transaction transaction) {
+        this.transaction = transaction;
     }
 
     public ExpenseCategory getExpenseCategory() {
@@ -43,41 +72,11 @@ public class Expense {
         this.expenseCategory = expenseCategory;
     }
 
-    public int getExpenseID() {
-        return ExpenseID;
+    public Boolean getDeleted() {
+        return deleted;
     }
 
-
-
-    public Transaction getTransaction() {
-        return Transaction;
-    }
-
-    public void setTransaction(Transaction transaction) {
-        Transaction = transaction;
-    }
-
-    public Float getPricePerItem() {
-        return PricePerItem;
-    }
-
-    public void setPricePerItem(Float pricePerItem) {
-        PricePerItem = pricePerItem;
-    }
-
-    public int getQuantity() {
-        return Quantity;
-    }
-
-    public void setQuantity(int quantity) {
-        Quantity = quantity;
-    }
-
-    public String getName() {
-        return Name;
-    }
-
-    public void setName(String name) {
-        Name = name;
+    public void setDeleted(Boolean deleted) {
+        this.deleted = deleted;
     }
 }
